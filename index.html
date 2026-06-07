@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abdulaziz.UZ - Milliy Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .header-bg { background-color: #004a99; }
+        .category-title { border-left: 5px solid #004a99; padding-left: 15px; color: #004a99; font-weight: 800; text-transform: uppercase; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .modal-active { overflow: hidden; }
+        #news-modal { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Valyuta va Ob-havo Paneli -->
+    <div class="bg-white border-b py-2 text-[11px] font-black text-gray-500">
+        <div class="container mx-auto px-4 flex justify-between items-center flex-wrap gap-2">
+            <div id="top-date">Seshanba, 23-Aprel, 2024</div>
+            <div class="flex items-center gap-4">
+                <span class="text-green-600"><i class="fas fa-dollar-sign"></i> 12,680</span>
+                <span class="text-blue-600"><i class="fas fa-euro-sign"></i> 13,850</span>
+                <span class="text-red-600"><i class="ruble-icon">₽</i> 142.0</span>
+                <span class="border-l pl-4"><i class="fas fa-cloud-sun text-yellow-500"></i> Toshkent: +28°C</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header-bg text-white sticky top-0 z-[50] shadow-lg">
+        <div class="container mx-auto px-4 flex justify-between items-center h-16">
+            <div class="flex items-center space-x-8">
+                <h1 onclick="location.reload()" class="text-2xl font-black italic cursor-pointer">Abdulaziz<span class="text-blue-300">.UZ</span></h1>
+                <nav class="hidden lg:flex space-x-6 text-[12px] font-bold uppercase tracking-tight">
+                    <span class="cursor-pointer hover:text-blue-200">Asosiy</span>
+                    <span class="cursor-pointer hover:text-blue-200">O'zbekiston</span>
+                    <span class="cursor-pointer hover:text-blue-200">Jahon</span>
+                    <span class="cursor-pointer hover:text-blue-200 text-yellow-300">Sport</span>
+                    <span class="cursor-pointer hover:text-blue-200">Texnologiya</span>
+                </nav>
+            </div>
+            <button onclick="init()" class="p-2 hover:bg-white/10 rounded-full transition"><i class="fas fa-sync-alt"></i></button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 space-y-12">
+        
+        <!-- O'ZBEKISTON BO'LIMI -->
+        <section class="bg-white p-6 rounded-2xl shadow-sm">
+            <h2 class="category-title text-xl mb-6">O'zbekiston Yangiliklari</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div id="uzb-hero" class="lg:col-span-8"></div>
+                <div id="uzb-list" class="lg:col-span-4 space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- SPORT & VIDEO (SIZDA BO'SH QOLGAN JOY) -->
+        <section class="bg-white p-6 rounded-2xl shadow-sm">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="category-title text-xl">Sport & Video Yangiliklar</h2>
+                <span class="bg-red-600 text-white text-[10px] px-2 py-1 rounded-full font-bold animate-pulse">LIVE</span>
+            </div>
+            <div id="sport-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- JAHON XABARLARI -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm">
+                <h2 class="category-title text-xl mb-6">Jahon Xabarlari</h2>
+                <div id="world-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+            <div class="bg-slate-900 text-white p-6 rounded-2xl">
+                <h2 class="text-blue-400 font-black uppercase text-xs mb-6 border-b border-slate-800 pb-2">Eng ko'p o'qilgan</h2>
+                <div id="popular-sidebar" class="space-y-6"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL (Yangilikni bossangiz ochiladi) -->
+    <div id="news-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="bg-white w-full max-w-4xl rounded-3xl overflow-hidden relative shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-4 right-4 bg-red-600 text-white w-10 h-10 rounded-full z-10 hover:scale-110 transition">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modal-content" class="max-h-[90vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = '3b76da1bc7893823c2fb6dc7777b2abe';
+
+        // 1. ZAXIRA MA'LUMOTLARI (Agar API chiqmasa, mana shular chiqadi)
+        const dummyData = {
+            uzb: [
+                { title: "O'zbekistonda yangi quyosh fotoelektr stansiyalari ishga tushirildi", image: "https://picsum.photos/800/400?sig=1", desc: "Respublika energetika tizimini rivojlantirish bo'yicha yangi loyihalar yakunlandi.", source: {name: "Gazeta.uz"} },
+                { title: "Toshkent shahrida jamoat transporti yangilanmoqda", image: "https://picsum.photos/400/300?sig=11", source: {name: "Kun.uz"} },
+                { title: "Yangi soliq imtiyozlari e'lon qilindi", image: "https://picsum.photos/400/300?sig=12", source: {name: "Daryo.uz"} }
+            ],
+            sport: [
+                { title: "O'zbekistonlik bokschilar xalqaro turnirda 5 ta oltin olishdi", image: "https://picsum.photos/400/300?sig=21", isVideo: true },
+                { title: "Futbol: Milliy terma jamoa yangi murabbiy bilan mashg'ulotlarni boshladi", image: "https://picsum.photos/400/300?sig=22", isVideo: true },
+                { title: "Olimpiada o'yinlariga tayyorgarlik so'nggi bosqichda", image: "https://picsum.photos/400/300?sig=23", isVideo: false },
+                { title: "Tennis bo'yicha yoshlar o'rtasida Osiyo chempionati boshlandi", image: "https://picsum.photos/400/300?sig=24", isVideo: false }
+            ],
+            world: [
+                { title: "Dunyo bozorida neft narxi barqarorlashmoqda", image: "https://picsum.photos/400/300?sig=31" },
+                { title: "Yevropa Ittifoqi yangi ekologik qonunni qabul qildi", image: "https://picsum.photos/400/300?sig=32" }
+            ]
+        };
+
+        async function init() {
+            updateMeta();
+            loadNews('uzb', `search?q=Uzbekistan&lang=en`, renderUzb);
+            loadNews('sport', `top-headlines?category=sports&lang=en`, renderSport);
+            loadNews('world', `top-headlines?category=world&lang=en`, renderWorld);
+        }
+
+        async function loadNews(type, endpoint, renderFunc) {
+            try {
+                const res = await fetch(`https://gnews.io/api/v4/${endpoint}&apikey=${API_KEY}`);
+                const data = await res.json();
+                if (data.articles && data.articles.length > 0) {
+                    renderFunc(data.articles);
+                } else {
+                    renderFunc(dummyData[type]); // Limit tugasa dummy chiqadi
+                }
+            } catch (e) {
+                renderFunc(dummyData[type]); // Xatolik bo'lsa dummy chiqadi
+            }
+        }
+
+        function renderUzb(arts) {
+            document.getElementById('uzb-hero').innerHTML = `
+                <div onclick='openModal(${JSON.stringify(arts[0]).replace(/'/g, "&apos;")})' class="group cursor-pointer">
+                    <img src="${arts[0].image}" class="w-full h-[400px] object-cover rounded-3xl mb-4 shadow-md group-hover:opacity-90">
+                    <h3 class="text-2xl font-black text-gray-900 leading-tight group-hover:text-blue-700">${arts[0].title}</h3>
+                    <p class="text-gray-500 mt-4 line-clamp-2">${arts[0].description || arts[0].desc}</p>
+                </div>`;
+            document.getElementById('uzb-list').innerHTML = arts.slice(1, 4).map(a => `
+                <div onclick='openModal(${JSON.stringify(a).replace(/'/g, "&apos;")})' class="flex gap-4 cursor-pointer group border-b border-gray-50 pb-4">
+                    <img src="${a.image}" class="w-20 h-16 object-cover rounded-xl shadow-sm">
+                    <h4 class="text-[13px] font-bold line-clamp-2 group-hover:text-blue-600">${a.title}</h4>
+                </div>`).join('');
+        }
+
+        function renderSport(arts) {
+            document.getElementById('sport-grid').innerHTML = arts.slice(0, 8).map((a, i) => `
+                <div onclick='openModal(${JSON.stringify(a).replace(/'/g, "&apos;")}, ${i < 2})' class="bg-gray-50 p-4 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-lg transition">
+                    <div class="relative mb-3 h-40 overflow-hidden rounded-xl">
+                        <img src="${a.image}" class="w-full h-full object-cover">
+                        ${i < 2 ? '<div class="absolute inset-0 flex items-center justify-center bg-black/20 text-4xl text-white"><i class="fas fa-play-circle"></i></div>' : ''}
+                    </div>
+                    <h4 class="text-sm font-bold text-gray-800 line-clamp-2 mb-2">${a.title}</h4>
+                    <span class="text-[10px] font-bold ${i < 2 ? 'text-red-500' : 'text-blue-500'} uppercase">${i < 2 ? 'VIDEO' : 'Yangilik'}</span>
+                </div>`).join('');
+        }
+
+        function renderWorld(arts) {
+            document.getElementById('world-grid').innerHTML = arts.slice(0, 4).map(a => `
+                <div onclick='openModal(${JSON.stringify(a).replace(/'/g, "&apos;")})' class="group cursor-pointer">
+                    <img src="${a.image}" class="w-full h-44 object-cover rounded-2xl mb-3 shadow-sm">
+                    <h4 class="text-sm font-bold text-gray-800 group-hover:text-blue-600 line-clamp-2">${a.title}</h4>
+                </div>`).join('');
+
+            document.getElementById('popular-sidebar').innerHTML = arts.slice(4, 10).map((a, i) => `
+                <div onclick='openModal(${JSON.stringify(a).replace(/'/g, "&apos;")})' class="flex gap-4 cursor-pointer group">
+                    <span class="text-xl font-black text-slate-700">0${i+1}</span>
+                    <h4 class="text-[11px] font-bold text-slate-300 group-hover:text-white line-clamp-2">${a.title}</h4>
+                </div>`).join('');
+        }
+
+        function openModal(data, isVideo = false) {
+            const content = document.getElementById('modal-content');
+            content.innerHTML = `
+                <div class="w-full h-[400px] bg-slate-800">
+                    ${isVideo ? 
+                        `<iframe class="w-full h-full" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1" frameborder="0" allowfullscreen></iframe>` : 
+                        `<img src="${data.image}" class="w-full h-full object-cover">`
+                    }
+                </div>
+                <div class="p-8">
+                    <div class="flex gap-4 mb-4 text-xs font-bold text-gray-400 uppercase">
+                        <span class="text-blue-600">${data.source?.name || 'Yangiliklar'}</span>
+                        <span>${new Date().toLocaleString()}</span>
+                    </div>
+                    <h2 class="text-3xl font-black mb-6 text-slate-900 leading-tight">${data.title}</h2>
+                    <p class="text-gray-600 text-lg leading-relaxed mb-6">${data.description || data.desc || 'Batafsil ma\'lumot yuklanmoqda...'}</p>
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                        <p class="text-slate-500 italic">${data.content || 'Ushbu yangilik bo\'yicha to\'liq reportaj tez orada saytimizga joylanadi. Bizni kuzatishda davom eting.'}</p>
+                    </div>
+                </div>`;
+            document.getElementById('news-modal').style.display = 'flex';
+            document.body.classList.add('modal-active');
+        }
+
+        function closeModal() {
+            document.getElementById('news-modal').style.display = 'none';
+            document.body.classList.remove('modal-active');
+        }
+
+        function updateMeta() {
+            document.getElementById('top-date').innerText = new Date().toLocaleDateString('uz-UZ', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+        }
+
+        init();
+    </script>
+</body>
+</html>
